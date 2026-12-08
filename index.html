@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Redoks — Media Pembelajaran Interaktif Reaksi Redoks</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.08), transparent 32%),
+        radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.09), transparent 34%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23cbd5e1' stroke-opacity='0.35' stroke-width='1'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23cbd5e1' stroke-opacity='0.22' stroke-width='1'/%3E%3C/svg%3E");
+      color: #0f172a;
+    }
+    .font-mono-chem {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .chem-sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
+    .chem-sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes electronMove {
+      0% { transform: translateX(0px) scale(0.85); opacity: 0; }
+      15% { opacity: 1; transform: translateX(18px) scale(1); }
+      85% { opacity: 1; transform: translateX(112px) scale(1); }
+      100% { transform: translateX(132px) scale(0.85); opacity: 0; }
+    }
+    .electron-dot {
+      animation: electronMove 2s infinite ease-in-out;
+    }
+    .electron-dot-delay {
+      animation: electronMove 2s infinite ease-in-out 0.65s;
+    }
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .atom-orbit {
+      transform-origin: center;
+      animation: orbitSpin 14s linear infinite;
+    }
+    .atom-orbit-reverse {
+      transform-origin: center;
+      animation: orbitSpin 10s linear infinite reverse;
+    }
+    .element-tile {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .element-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -8px rgba(15, 23, 42, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header & Navigation -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 relative">
+          <i data-lucide="flask-conical" class="w-5 h-5"></i>
+          <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">Lab Redoks</h1>
+            <span class="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">e⁻ Transfer</span>
+          </div>
+          <p class="text-xs text-slate-500">Media Kimia Interaktif • Unsur &amp; Reaksi Redoks</p>
+        </div>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button id="mobileMenuBtn" type="button" class="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50" aria-label="Buka Menu">
+        <i data-lucide="menu" class="w-4 h-4"></i>
+        <span>Menu</span>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav id="mainNav" class="hidden md:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70" aria-label="Navigasi Utama">
+        <button type="button" data-tab="konsep" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Konsep Dasar</button>
+        <button type="button" data-tab="biloks" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Aturan &amp; Biloks</button>
+        <button type="button" data-tab="simulasi" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Simulasi Reaksi</button>
+        <button type="button" data-tab="penyetaraan" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Penyetaraan &amp; Aplikasi</button>
+        <button type="button" data-tab="kuis" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Kuis</button>
+      </nav>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileNav" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-2 space-y-1">
+      <button type="button" data-tab="konsep" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition">1. Konsep Dasar Redoks</button>
+      <button type="button" data-tab="biloks" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition">2. Aturan &amp; Kalkulator Biloks</button>
+      <button type="button" data-tab="simulasi" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition">3. Simulasi Reaksi Redoks</button>
+      <button type="button" data-tab="penyetaraan" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition">4. Penyetaraan &amp; Aplikasi</button>
+      <button type="button" data-tab="kuis" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition">5. Kuis Evaluasi</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Hero / Periodic Element Banner -->
+    <section class="mb-6 rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-cyan-950 text-white p-5 sm:p-7 shadow-xl border border-indigo-500/20 relative overflow-hidden">
+      <!-- Decorative Atom SVG -->
+      <svg class="absolute -right-10 -top-10 w-64 h-64 opacity-15 pointer-events-none" viewBox="0 0 200 200" fill="none">
+        <circle cx="100" cy="100" r="14" fill="#38bdf8" />
+        <g class="atom-orbit">
+          <ellipse cx="100" cy="100" rx="80" ry="30" stroke="#818cf8" stroke-width="2" />
+          <circle cx="180" cy="100" r="5" fill="#38bdf8" />
+        </g>
+        <g class="atom-orbit-reverse" transform="rotate(60 100 100)">
+          <ellipse cx="100" cy="100" rx="80" ry="30" stroke="#22d3ee" stroke-width="2" />
+          <circle cx="20" cy="100" r="5" fill="#f472b6" />
+        </g>
+        <g transform="rotate(120 100 100)">
+          <ellipse cx="100" cy="100" rx="80" ry="30" stroke="#34d399" stroke-width="2" />
+        </g>
+      </svg>
+
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="max-w-xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 text-xs font-semibold mb-3">
+            <i data-lucide="atom" class="w-3.5 h-3.5"></i>
+            Kimia Dasar &amp; Elektrokimia • Tabel Unsur Redoks
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Memahami Reaksi Reduksi &amp; Oksidasi (Redoks)</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+            Jelajahi perubahan bilangan oksidasi unsur kimia, hitung biloks dalam senyawa, simulasikan aliran elektron secara visual, dan uji pemahamanmu lewat kuis interaktif.
+          </p>
+          <div class="flex flex-wrap gap-2.5">
+            <div class="bg-rose-500/15 border border-rose-400/30 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] text-rose-200 font-semibold uppercase tracking-wider">Oksidasi</div>
+              <div class="text-xs sm:text-sm font-bold text-white">Biloks Naik &bull; Lepas e<span class="chem-sup">-</span></div>
+            </div>
+            <div class="bg-emerald-500/15 border border-emerald-400/30 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] text-emerald-200 font-semibold uppercase tracking-wider">Reduksi</div>
+              <div class="text-xs sm:text-sm font-bold text-white">Biloks Turun &bull; Terima e<span class="chem-sup">-</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Periodic Table Style Element Showcase -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-2.5 shrink-0">
+          <div class="element-tile rounded-xl bg-amber-500/20 border border-amber-400/40 p-2.5 text-center backdrop-blur-sm">
+            <div class="flex justify-between text-[10px] font-bold text-amber-200"><span>26</span><span>+2,+3</span></div>
+            <div class="text-xl sm:text-2xl font-extrabold text-white my-0.5">Fe</div>
+            <div class="text-[10px] text-amber-100 truncate">Besi</div>
+          </div>
+          <div class="element-tile rounded-xl bg-cyan-500/20 border border-cyan-400/40 p-2.5 text-center backdrop-blur-sm">
+            <div class="flex justify-between text-[10px] font-bold text-cyan-200"><span>29</span><span>+1,+2</span></div>
+            <div class="text-xl sm:text-2xl font-extrabold text-white my-0.5">Cu</div>
+            <div class="text-[10px] text-cyan-100 truncate">Tembaga</div>
+          </div>
+          <div class="element-tile rounded-xl bg-indigo-500/25 border border-indigo-400/45 p-2.5 text-center backdrop-blur-sm">
+            <div class="flex justify-between text-[10px] font-bold text-indigo-200"><span>25</span><span>+2..+7</span></div>
+            <div class="text-xl sm:text-2xl font-extrabold text-white my-0.5">Mn</div>
+            <div class="text-[10px] text-indigo-100 truncate">Mangan</div>
+          </div>
+          <div class="element-tile rounded-xl bg-rose-500/20 border border-rose-400/40 p-2.5 text-center backdrop-blur-sm">
+            <div class="flex justify-between text-[10px] font-bold text-rose-200"><span>8</span><span>-2</span></div>
+            <div class="text-xl sm:text-2xl font-extrabold text-white my-0.5">O</div>
+            <div class="text-[10px] text-rose-100 truncate">Oksigen</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: KONSEP DASAR -->
+    <section id="tab-konsep" class="tab-panel fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h3 class="text-xl font-bold text-slate-900">Tiga Konsep Perkembangan Reaksi Redoks</h3>
+          <p class="text-sm text-slate-600">Pilih salah satu sudut pandang di bawah ini untuk melihat definisi dan contoh reaksinya.</p>
+        </div>
+      </div>
+
+      <!-- 3 Concept Selector Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="conceptCards">
+        <button type="button" data-concept="oksigen" class="concept-card text-left p-5 rounded-2xl border-2 transition shadow-sm bg-white">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center font-extrabold">O<span class="chem-sub">2</span></span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Klasik</span>
+          </div>
+          <h4 class="font-bold text-slate-900 mb-1">Pengikatan &amp; Pelepasan Oksigen</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">Berdasarkan keterlibatan gas oksigen (O<span class="chem-sub">2</span>) dalam reaksi kimia.</p>
+        </button>
+
+        <button type="button" data-concept="elektron" class="concept-card text-left p-5 rounded-2xl border-2 transition shadow-sm bg-white">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-10 h-10 rounded-xl bg-cyan-100 text-cyan-700 border border-cyan-200 flex items-center justify-center font-extrabold">e<span class="chem-sup">-</span></span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200">Serah Terima e<span class="chem-sup">-</span></span>
+          </div>
+          <h4 class="font-bold text-slate-900 mb-1">Perpindahan Elektron</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">Berdasarkan pelepasan dan penangkapan elektron antar partikel.</p>
+        </button>
+
+        <button type="button" data-concept="biloks" class="concept-card text-left p-5 rounded-2xl border-2 transition shadow-sm bg-white">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center justify-center font-extrabold">+/-</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Modern</span>
+          </div>
+          <h4 class="font-bold text-slate-900 mb-1">Perubahan Bilangan Oksidasi</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">Konsep paling luas yang berlaku untuk senyawa ion maupun kovalen.</p>
+        </button>
+      </div>
+
+      <!-- Concept Detail Box -->
+      <div id="conceptDetail" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm"></div>
+
+      <!-- Istilah Penting (Oksidator vs Reduktor) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-rose-200/80 p-5 shadow-sm relative overflow-hidden">
+          <div class="flex items-center gap-2.5 mb-2">
+            <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200">REDUKTOR</span>
+            <h4 class="font-bold text-slate-900">Zat Pereduksi</h4>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Zat yang <strong>mengalami oksidasi</strong> (biloksnya naik / melepas elektron) dan menyebabkan zat lain mengalami reduksi.
+          </p>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200/80 p-5 shadow-sm relative overflow-hidden">
+          <div class="flex items-center gap-2.5 mb-2">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200">OKSIDATOR</span>
+            <h4 class="font-bold text-slate-900">Zat Pengoksidasi</h4>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Zat yang <strong>mengalami reduksi</strong> (biloksnya turun / menerima elektron) dan menyebabkan zat lain mengalami oksidasi.
+          </p>
+        </div>
+      </div>
+
+      <!-- Jenis Reaksi Khusus -->
+      <div class="bg-gradient-to-br from-indigo-50 to-cyan-50/60 border border-indigo-200 rounded-2xl p-5">
+        <h4 class="font-bold text-indigo-950 mb-2 flex items-center gap-2">
+          <i data-lucide="git-compare" class="w-4 h-4 text-indigo-600"></i>
+          Reaksi Autoredoks (Disproporsionasi) &amp; Konproporsionasi
+        </h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-700 mt-3">
+          <div class="bg-white rounded-xl p-4 border border-indigo-100 shadow-sm">
+            <div class="font-semibold text-indigo-900 mb-1">Autoredoks (Disproporsionasi)</div>
+            <p class="text-xs text-slate-600 mb-2">Satu zat bertindak sekaligus sebagai oksidator dan reduktor.</p>
+            <div class="font-mono-chem text-xs bg-slate-900 text-cyan-200 px-3 py-2.5 rounded-lg">
+              Cl<span class="chem-sub">2</span> (0) + 2NaOH &rarr; NaCl (-1) + NaClO (+1) + H<span class="chem-sub">2</span>O
+            </div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100 shadow-sm">
+            <div class="font-semibold text-indigo-900 mb-1">Konproporsionasi</div>
+            <p class="text-xs text-slate-600 mb-2">Hasil oksidasi dan hasil reduksi berupa zat yang sama.</p>
+            <div class="font-mono-chem text-xs bg-slate-900 text-emerald-200 px-3 py-2.5 rounded-lg">
+              2H<span class="chem-sub">2</span>S (-2) + SO<span class="chem-sub">2</span> (+4) &rarr; 3S (0) + 2H<span class="chem-sub">2</span>O
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ATURAN & KALKULATOR BILOKS -->
+    <section id="tab-biloks" class="tab-panel hidden fade-in space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: 8 Rules -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="text-lg font-bold text-slate-900 mb-1">Aturan Penentuan Bilangan Oksidasi (Biloks)</h3>
+          <p class="text-xs text-slate-500 mb-4">Gunakan urutan prioritas aturan ini untuk menentukan biloks unsur dalam senyawa.</p>
+          <ol class="space-y-2.5 text-sm text-slate-700">
+            <li class="flex gap-2.5"><span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center shrink-0">1</span><span><strong>Unsur bebas</strong> (Fe, Cu, O<span class="chem-sub">2</span>, Cl<span class="chem-sub">2</span>, S<span class="chem-sub">8</span>) memiliki biloks = <strong>0</strong>.</span></li>
+            <li class="flex gap-2.5"><span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center shrink-0">2</span><span><strong>Ion monoatom</strong> memiliki biloks sesuai muatannya (Na<span class="chem-sup">+</span> = +1, Fe<span class="chem-sup">3+</span> = +3, S<span class="chem-sup">2-</span> = -2).</span></li>
+            <li class="flex gap-2.5"><span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center shrink-0">3</span><span>Logam <strong>Golongan IA</strong> (Li, Na, K) dalam senyawa = <strong>+1</strong>; <strong>Golongan IIA</strong> (Mg, Ca, Ba) = <strong>+2</strong>; Al = <strong>+3</strong>.</span></li>
+            <li class="flex gap-2.5"><span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center shrink-0">4</span><span><strong>Fluorin (F)</strong> dalam semua senyawa selalu = <strong>-1</strong>.</span></li>
+            <li class="flex gap-2.5"><span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center shrink-0">5</span><span><strong>Hidrogen (H)</strong> umumnya = <strong>+1</strong> (kecuali pada hidrida logam seperti NaH, biloks H = -1).</span></li>
+            <li class="flex gap-2.5"><span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center shrink-0">6</span><span><strong>Oksigen (O)</strong> umumnya = <strong>-2</strong> (kecuali peroksida H<span class="chem-sub">2</span>O<span class="chem-sub">2</span> = -1, superoksida KO<span class="chem-sub">2</span> = -1/2, dan OF<span class="chem-sub">2</span> = +2).</span></li>
+            <li class="flex gap-2.5"><span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center shrink-0">7</span><span>Jumlah biloks seluruh atom dalam <strong>senyawa netral</strong> = <strong>0</strong>.</span></li>
+            <li class="flex gap-2.5"><span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center shrink-0">8</span><span>Jumlah biloks seluruh atom dalam <strong>ion poliatom</strong> = <strong>muatan ionnya</strong>.</span></li>
+          </ol>
+        </div>
+
+        <!-- Right: Interactive Biloks Explorer with Periodic Tiles -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Kalkulator Langkah Biloks</h3>
+              <p class="text-xs text-slate-500">Pilih senyawa/ion untuk melihat kartu unsur periodik dan perhitungan biloksnya.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-50 text-cyan-700 text-xs font-semibold border border-cyan-200">Tabel Unsur</span>
+          </div>
+
+          <div id="biloksPresetButtons" class="flex flex-wrap gap-2 mb-4"></div>
+
+          <div id="biloksResult" class="flex-1 rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SIMULASI REAKSI REDOKS -->
+    <section id="tab-simulasi" class="tab-panel hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Simulator Reaksi Redoks</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Pilih reaksi kimia di bawah ini untuk melihat perpindahan elektron, perubahan biloks, serta identifikasi oksidator dan reduktor.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="reactionSelect" class="text-xs font-semibold text-slate-600">Pilih Reaksi:</label>
+            <select id="reactionSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+
+        <!-- Equation Banner -->
+        <div id="simEquationBox" class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 text-center mb-6 shadow-inner"></div>
+
+        <!-- Visual Electron Transfer Diagram -->
+        <div class="rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-indigo-50/40 p-4 sm:p-6 mb-6">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 max-w-2xl mx-auto">
+            <!-- Reduktor Box -->
+            <div id="simReduktorNode" class="element-tile w-full sm:w-48 rounded-2xl bg-white border-2 border-rose-300 p-4 text-center shadow-sm"></div>
+
+            <!-- Electron Flow Animation -->
+            <div class="flex flex-col items-center justify-center py-2">
+              <div id="simElectronLabel" class="text-xs font-bold text-indigo-700 bg-indigo-100 border border-indigo-200 px-3 py-1 rounded-full mb-2"></div>
+              <div class="relative w-36 h-6 flex items-center">
+                <div class="w-full h-1 bg-gradient-to-r from-rose-300 via-indigo-400 to-emerald-300 rounded-full"></div>
+                <div class="electron-dot absolute left-0 w-4 h-4 rounded-full bg-indigo-600 text-white text-[9px] font-bold flex items-center justify-center shadow-md shadow-indigo-500/40">e⁻</div>
+                <div class="electron-dot-delay absolute left-0 w-4 h-4 rounded-full bg-cyan-500 text-white text-[9px] font-bold flex items-center justify-center shadow-md shadow-cyan-500/40">e⁻</div>
+              </div>
+              <span class="text-[11px] font-medium text-slate-500 mt-1">Aliran Elektron</span>
+            </div>
+
+            <!-- Oksidator Box -->
+            <div id="simOksidatorNode" class="element-tile w-full sm:w-48 rounded-2xl bg-white border-2 border-emerald-300 p-4 text-center shadow-sm"></div>
+          </div>
+        </div>
+
+        <!-- 4 Role Cards -->
+        <div id="simRolesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5"></div>
+
+        <!-- Half Reactions -->
+        <div id="simHalfReactions" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PENYETARAAN & APLIKASI -->
+    <section id="tab-penyetaraan" class="tab-panel hidden fade-in space-y-6">
+      <!-- Balancing Stepper -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Metode Penyetaraan Reaksi Redoks</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Pelajari langkah penyetaraan reaksi redoks menggunakan dua metode utama.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start border border-slate-200">
+            <button type="button" id="btnMethodPBO" class="method-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Bilangan Oksidasi (PBO)</button>
+            <button type="button" id="btnMethodHalf" class="method-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Setengah Reaksi</button>
+          </div>
+        </div>
+
+        <div id="balancingContent" class="space-y-4"></div>
+      </div>
+
+      <!-- Real-World Applications -->
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 mb-3">Penerapan Reaksi Redoks dalam Kehidupan Sehari-hari</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="element-tile bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center mb-3">
+              <i data-lucide="battery-charging" class="w-5 h-5"></i>
+            </div>
+            <h4 class="font-bold text-sm text-slate-900 mb-1">Baterai &amp; Aki</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">Menghasilkan arus listrik dari reaksi redoks spontan di sel Volta (misalnya baterai litium-ion dan aki timbal).</p>
+          </div>
+          <div class="element-tile bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-700 border border-orange-200 flex items-center justify-center mb-3">
+              <i data-lucide="shield-alert" class="w-5 h-5"></i>
+            </div>
+            <h4 class="font-bold text-sm text-slate-900 mb-1">Korosi (Perkaratan)</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">Besi teroksidasi oleh oksigen dan air membentuk karat Fe<span class="chem-sub">2</span>O<span class="chem-sub">3</span>&middot;xH<span class="chem-sub">2</span>O.</p>
+          </div>
+          <div class="element-tile bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-cyan-100 text-cyan-700 border border-cyan-200 flex items-center justify-center mb-3">
+              <i data-lucide="droplets" class="w-5 h-5"></i>
+            </div>
+            <h4 class="font-bold text-sm text-slate-900 mb-1">Pemutih Pakaian</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">Natrium hipoklorit (NaClO) bertindak sebagai oksidator kuat yang memecah ikatan molekul noda berwarna.</p>
+          </div>
+          <div class="element-tile bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center mb-3">
+              <i data-lucide="leaf" class="w-5 h-5"></i>
+            </div>
+            <h4 class="font-bold text-sm text-slate-900 mb-1">Fotosintesis &amp; Respirasi</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">Tumbuhan mereduksi CO<span class="chem-sub">2</span> menjadi glukosa, sedangkan sel tubuh mengoksidasi glukosa menjadi energi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: KUIS INTERAKTIF -->
+    <section id="tab-kuis" class="tab-panel hidden fade-in">
+      <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm">
+        <div class="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Kuis Evaluasi Reaksi Redoks</h3>
+            <p class="text-xs text-slate-500">Jawab 6 soal pilihan ganda untuk menguji pemahamanmu.</p>
+          </div>
+          <div id="quizProgressBadge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200"></div>
+        </div>
+
+        <div id="quizContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white/80 backdrop-blur py-4 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Lab Redoks &mdash; Media Belajar Kimia Reaksi Reduksi-Oksidasi</span>
+      <span>Siap digunakan untuk tugas web statis / GitHub Pages</span>
+    </div>
+  </footer>
+
+  <script>
+    // ===================== DATA =====================
+    const CONCEPTS = {
+      oksigen: {
+        title: '1. Konsep Pelepasan & Pengikatan Oksigen',
+        badge: 'Konsep Klasik',
+        oksidasiDesc: 'Reaksi pengikatan (penangkapan) gas oksigen (O₂) oleh suatu zat.',
+        oksidasiEx: '4Fe(s) + 3O₂(g) → 2Fe₂O₃(s)  (perkaratan besi)',
+        reduksiDesc: 'Reaksi pelepasan oksigen dari suatu senyawa.',
+        reduksiEx: '2KClO₃(s) → 2KCl(s) + 3O₂(g)  (penguraian kalium klorat)',
+        note: 'Keterbatasan: Tidak dapat menjelaskan reaksi redoks yang tidak melibatkan oksigen, seperti reaksi antara logam Na dan gas Cl₂.'
+      },
+      elektron: {
+        title: '2. Konsep Serah Terima Elektron',
+        badge: 'Konsep Elektron',
+        oksidasiDesc: 'Peristiwa pelepasan elektron oleh suatu atom, ion, atau molekul.',
+        oksidasiEx: 'Zn(s) → Zn²⁺(aq) + 2e⁻  (elektron di ruas kanan)',
+        reduksiDesc: 'Peristiwa penangkapan (penerimaan) elektron oleh suatu atom, ion, atau molekul.',
+        reduksiEx: 'Cu²⁺(aq) + 2e⁻ → Cu(s)  (elektron di ruas kiri)',
+        note: 'Tips mudah mengingat: OIL RIG (Oxidation Is Loss, Reduction Is Gain of electrons).'
+      },
+      biloks: {
+        title: '3. Konsep Perubahan Bilangan Oksidasi (Biloks)',
+        badge: 'Konsep Modern',
+        oksidasiDesc: 'Reaksi yang disertai kenaikan bilangan oksidasi suatu unsur.',
+        oksidasiEx: 'C(s) [0] + O₂(g) [0] → CO₂(g) [+4]  (biloks C naik dari 0 ke +4)',
+        reduksiDesc: 'Reaksi yang disertai penurunan bilangan oksidasi suatu unsur.',
+        reduksiEx: 'MnO₄⁻ [+7] → Mn²⁺ [+2]  (biloks Mn turun dari +7 ke +2)',
+        note: 'Konsep ini paling umum dipakai karena berlaku untuk semua jenis ikatan (ionik maupun kovalen).'
+      }
+    };
+
+    const BILOKS_PRESETS = [
+      {
+        id: 'kmno4',
+        label: 'KMnO₄',
+        charge: 0,
+        name: 'Kalium Permanganat (Senyawa Netral)',
+        target: 'Mn = +7',
+        elements: [
+          { num: 19, sym: 'K', elemName: 'Kalium', count: 1, biloks: '+1', color: 'bg-amber-50 text-amber-900 border-amber-300', badge: 'bg-amber-200 text-amber-900' },
+          { num: 25, sym: 'Mn', elemName: 'Mangan', count: 1, biloks: '+7', color: 'bg-indigo-50 text-indigo-900 border-indigo-300', badge: 'bg-indigo-600 text-white' },
+          { num: 8, sym: 'O', elemName: 'Oksigen', count: 4, biloks: '-2', color: 'bg-rose-50 text-rose-900 border-rose-300', badge: 'bg-rose-200 text-rose-900' }
+        ],
+        steps: [
+          'Senyawa KMnO₄ bersifat netral, maka total biloks = 0.',
+          'K termasuk golongan IA → biloks K = +1.',
+          'O umumnya memiliki biloks = -2 (ada 4 atom O → 4 × (-2) = -8).',
+          'Persamaan: (1 × +1) + biloks Mn + (4 × -2) = 0',
+          '+1 + biloks Mn - 8 = 0  ⇒  biloks Mn = +7.'
+        ]
+      },
+      {
+        id: 'cr2o7',
+        label: 'Cr₂O₇²⁻',
+        charge: -2,
+        name: 'Ion Dikromat (Ion Poliatom)',
+        target: 'Cr = +6',
+        elements: [
+          { num: 24, sym: 'Cr', elemName: 'Kromium', count: 2, biloks: '+6', color: 'bg-indigo-50 text-indigo-900 border-indigo-300', badge: 'bg-indigo-600 text-white' },
+          { num: 8, sym: 'O', elemName: 'Oksigen', count: 7, biloks: '-2', color: 'bg-rose-50 text-rose-900 border-rose-300', badge: 'bg-rose-200 text-rose-900' }
+        ],
+        steps: [
+          'Ion Cr₂O₇²⁻ bermuatan -2, maka total biloks = -2.',
+          'Biloks O = -2 (ada 7 atom O → 7 × (-2) = -14).',
+          'Persamaan: (2 × biloks Cr) + (7 × -2) = -2',
+          '2 × biloks Cr - 14 = -2  ⇒  2 × biloks Cr = +12  ⇒  biloks Cr = +6.'
+        ]
+      },
+      {
+        id: 'h2so4',
+        label: 'H₂SO₄',
+        charge: 0,
+        name: 'Asam Sulfat (Senyawa Netral)',
+        target: 'S = +6',
+        elements: [
+          { num: 1, sym: 'H', elemName: 'Hidrogen', count: 2, biloks: '+1', color: 'bg-cyan-50 text-cyan-900 border-cyan-300', badge: 'bg-cyan-200 text-cyan-900' },
+          { num: 16, sym: 'S', elemName: 'Belerang', count: 1, biloks: '+6', color: 'bg-indigo-50 text-indigo-900 border-indigo-300', badge: 'bg-indigo-600 text-white' },
+          { num: 8, sym: 'O', elemName: 'Oksigen', count: 4, biloks: '-2', color: 'bg-rose-50 text-rose-900 border-rose-300', badge: 'bg-rose-200 text-rose-900' }
+        ],
+        steps: [
+          'H₂SO₄ adalah senyawa netral (total biloks = 0).',
+          'Biloks H = +1 (2 atom → +2) dan biloks O = -2 (4 atom → -8).',
+          'Persamaan: (+2) + biloks S + (-8) = 0',
+          'biloks S = +6.'
+        ]
+      },
+      {
+        id: 'nh4',
+        label: 'NH₄⁺',
+        charge: 1,
+        name: 'Ion Amonium (Ion Poliatom)',
+        target: 'N = -3',
+        elements: [
+          { num: 7, sym: 'N', elemName: 'Nitrogen', count: 1, biloks: '-3', color: 'bg-indigo-50 text-indigo-900 border-indigo-300', badge: 'bg-indigo-600 text-white' },
+          { num: 1, sym: 'H', elemName: 'Hidrogen', count: 4, biloks: '+1', color: 'bg-cyan-50 text-cyan-900 border-cyan-300', badge: 'bg-cyan-200 text-cyan-900' }
+        ],
+        steps: [
+          'Ion NH₄⁺ bermuatan +1, maka total biloks = +1.',
+          'Biloks H pada senyawa non-hidrida = +1 (4 atom → +4).',
+          'Persamaan: biloks N + (4 × +1) = +1',
+          'biloks N = +1 - 4 = -3.'
+        ]
+      },
+      {
+        id: 'h2o2',
+        label: 'H₂O₂',
+        charge: 0,
+        name: 'Hidrogen Peroksida (Pengecualian O)',
+        target: 'O = -1',
+        elements: [
+          { num: 1, sym: 'H', elemName: 'Hidrogen', count: 2, biloks: '+1', color: 'bg-cyan-50 text-cyan-900 border-cyan-300', badge: 'bg-cyan-200 text-cyan-900' },
+          { num: 8, sym: 'O', elemName: 'Oksigen', count: 2, biloks: '-1', color: 'bg-rose-50 text-rose-900 border-rose-300', badge: 'bg-rose-600 text-white' }
+        ],
+        steps: [
+          'H₂O₂ adalah senyawa peroksida (netral, total biloks = 0).',
+          'Prioritas aturan: H ditentukan lebih dulu = +1 (2 atom → +2).',
+          'Persamaan: (+2) + (2 × biloks O) = 0',
+          '2 × biloks O = -2  ⇒  biloks O = -1 (bukan -2).'
+        ]
+      },
+      {
+        id: 'fe2o3',
+        label: 'Fe₂O₃',
+        charge: 0,
+        name: 'Besi(III) Oksida / Karat Besi',
+        target: 'Fe = +3',
+        elements: [
+          { num: 26, sym: 'Fe', elemName: 'Besi', count: 2, biloks: '+3', color: 'bg-indigo-50 text-indigo-900 border-indigo-300', badge: 'bg-indigo-600 text-white' },
+          { num: 8, sym: 'O', elemName: 'Oksigen', count: 3, biloks: '-2', color: 'bg-rose-50 text-rose-900 border-rose-300', badge: 'bg-rose-200 text-rose-900' }
+        ],
+        steps: [
+          'Senyawa Fe₂O₃ bersifat netral (total biloks = 0).',
+          'Biloks O = -2 (3 atom → -6).',
+          'Persamaan: (2 × biloks Fe) + (-6) = 0',
+          '2 × biloks Fe = +6  ⇒  biloks Fe = +3.'
+        ]
+      }
+    ];
+
+    const REACTIONS = [
+      {
+        id: 'zn_cu',
+        title: 'Zn + Cu²⁺ → Zn²⁺ + Cu (Sel Volta)',
+        equation: 'Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)',
+        electrons: '2e⁻ ditransfer',
+        reduktor: 'Zn(s)',
+        reduktorAtomic: '30 • Seng',
+        reduktorChange: 'Biloks Zn: 0 → +2 (Naik)',
+        oksidator: 'Cu²⁺(aq)',
+        oksidatorAtomic: '29 • Tembaga',
+        oksidatorChange: 'Biloks Cu: +2 → 0 (Turun)',
+        hasilOksidasi: 'Zn²⁺(aq)',
+        hasilReduksi: 'Cu(s)',
+        halfOx: 'Zn(s) → Zn²⁺(aq) + 2e⁻',
+        halfRed: 'Cu²⁺(aq) + 2e⁻ → Cu(s)'
+      },
+      {
+        id: 'mg_o2',
+        title: '2Mg + O₂ → 2MgO (Pembakaran Magnesium)',
+        equation: '2Mg(s) + O₂(g) → 2MgO(s)',
+        electrons: '4e⁻ ditransfer',
+        reduktor: 'Mg(s)',
+        reduktorAtomic: '12 • Magnesium',
+        reduktorChange: 'Biloks Mg: 0 → +2 (Naik)',
+        oksidator: 'O₂(g)',
+        oksidatorAtomic: '8 • Oksigen',
+        oksidatorChange: 'Biloks O: 0 → -2 (Turun)',
+        hasilOksidasi: 'MgO(s) (ion Mg²⁺)',
+        hasilReduksi: 'MgO(s) (ion O²⁻)',
+        halfOx: '2Mg(s) → 2Mg²⁺ + 4e⁻',
+        halfRed: 'O₂(g) + 4e⁻ → 2O²⁻'
+      },
+      {
+        id: 'fe_cuso4',
+        title: 'Fe + CuSO₄ → FeSO₄ + Cu (Reaksi Pendesakan)',
+        equation: 'Fe(s) + CuSO₄(aq) → FeSO₄(aq) + Cu(s)',
+        electrons: '2e⁻ ditransfer',
+        reduktor: 'Fe(s)',
+        reduktorAtomic: '26 • Besi',
+        reduktorChange: 'Biloks Fe: 0 → +2 (Naik)',
+        oksidator: 'CuSO₄(aq)',
+        oksidatorAtomic: '29 • Tembaga',
+        oksidatorChange: 'Biloks Cu: +2 → 0 (Turun)',
+        hasilOksidasi: 'FeSO₄(aq)',
+        hasilReduksi: 'Cu(s)',
+        halfOx: 'Fe(s) → Fe²⁺(aq) + 2e⁻',
+        halfRed: 'Cu²⁺(aq) + 2e⁻ → Cu(s)'
+      },
+      {
+        id: 'mno4_fe',
+        title: 'MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O',
+        equation: 'MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O',
+        electrons: '5e⁻ ditransfer',
+        reduktor: 'Fe²⁺(aq)',
+        reduktorAtomic: '26 • Besi(II)',
+        reduktorChange: 'Biloks Fe: +2 → +3 (Naik)',
+        oksidator: 'MnO₄⁻(aq)',
+        oksidatorAtomic: '25 • Permanganat',
+        oksidatorChange: 'Biloks Mn: +7 → +2 (Turun)',
+        hasilOksidasi: 'Fe³⁺(aq)',
+        hasilReduksi: 'Mn²⁺(aq)',
+        halfOx: '5Fe²⁺ → 5Fe³⁺ + 5e⁻',
+        halfRed: 'MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O'
+      }
+    ];
+
+    const BALANCING_METHODS = {
+      pbo: {
+        name: 'Metode Perubahan Bilangan Oksidasi (PBO)',
+        example: 'Cu(s) + NO₃⁻(aq) → Cu²⁺(aq) + NO(g)   (Suasana Asam)',
+        steps: [
+          { title: 'Tentukan biloks unsur yang berubah', detail: 'Cu: 0 → +2 (naik 2); N pada NO₃⁻: +5 → +2 pada NO (turun 3).' },
+          { title: 'Samakan jumlah atom yang berubah biloksnya', detail: 'Jumlah atom Cu (1) dan atom N (1) di kedua ruas sudah sama.' },
+          { title: 'Setarakan kenaikan & penurunan biloks dengan kali silang', detail: 'Kenaikan 2 dikali 3; penurunan 3 dikali 2 ⇒ 3Cu + 2NO₃⁻ → 3Cu²⁺ + 2NO.' },
+          { title: 'Setarakan muatan dengan H⁺ (asam) atau OH⁻ (basa)', detail: 'Muatan kiri = -2, muatan kanan = +6. Tambahkan 8H⁺ di ruas kiri.' },
+          { title: 'Setarakan atom H dengan menambahkan H₂O', detail: '3Cu(s) + 2NO₃⁻(aq) + 8H⁺(aq) → 3Cu²⁺(aq) + 2NO(g) + 4H₂O(l).' }
+        ]
+      },
+      half: {
+        name: 'Metode Setengah Reaksi (Ion-Elektron)',
+        example: 'MnO₄⁻(aq) + Fe²⁺(aq) → Mn²⁺(aq) + Fe³⁺(aq)   (Suasana Asam)',
+        steps: [
+          { title: 'Pisahkan menjadi dua setengah reaksi', detail: 'Oksidasi: Fe²⁺ → Fe³⁺  |  Reduksi: MnO₄⁻ → Mn²⁺.' },
+          { title: 'Setarakan atom selain O dan H, lalu setarakan O dengan H₂O', detail: 'Reduksi butuh 4H₂O di kanan: MnO₄⁻ → Mn²⁺ + 4H₂O.' },
+          { title: 'Setarakan atom H dengan menambahkan H⁺', detail: 'Tambahkan 8H⁺ di kiri: MnO₄⁻ + 8H⁺ → Mn²⁺ + 4H₂O.' },
+          { title: 'Setarakan muatan masing-masing dengan elektron (e⁻)', detail: 'Fe²⁺ → Fe³⁺ + e⁻  |  MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O.' },
+          { title: 'Samakan jumlah elektron lalu jumlahkan kedua reaksi', detail: 'Kali reaksi Fe dengan 5, lalu jumlahkan: MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O.' }
+        ]
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: 'Berdasarkan konsep elektron, reaksi oksidasi adalah peristiwa...',
+        options: [
+          'Penangkapan elektron oleh suatu zat',
+          'Pelepasan elektron oleh suatu zat',
+          'Penurunan bilangan oksidasi',
+          'Pelepasan gas oksigen dari senyawa'
+        ],
+        answer: 1,
+        explain: 'Oksidasi adalah peristiwa pelepasan elektron (atau kenaikan bilangan oksidasi).'
+      },
+      {
+        q: 'Berapakah bilangan oksidasi unsur Cr dalam ion Cr₂O₇²⁻?',
+        options: ['+3', '+4', '+6', '+7'],
+        answer: 2,
+        explain: '2(biloks Cr) + 7(-2) = -2 ⇒ 2(biloks Cr) = +12 ⇒ biloks Cr = +6.'
+      },
+      {
+        q: 'Pada reaksi: Zn(s) + 2HCl(aq) → ZnCl₂(aq) + H₂(g), zat yang bertindak sebagai reduktor adalah...',
+        options: ['Zn(s)', 'HCl(aq)', 'ZnCl₂(aq)', 'H₂(g)'],
+        answer: 0,
+        explain: 'Biloks Zn naik dari 0 menjadi +2 (mengalami oksidasi), sehingga Zn bertindak sebagai reduktor.'
+      },
+      {
+        q: 'Manakah senyawa berikut yang memiliki bilangan oksidasi oksigen (O) sama dengan -1?',
+        options: ['H₂O', 'CO₂', 'H₂O₂', 'KMnO₄'],
+        answer: 2,
+        explain: 'H₂O₂ adalah senyawa peroksida di mana biloks H = +1 dan biloks O = -1.'
+      },
+      {
+        q: 'Reaksi redoks di mana satu zat bertindak sekaligus sebagai oksidator dan reduktor disebut reaksi...',
+        options: ['Netralisasi', 'Autoredoks (Disproporsionasi)', 'Konproporsionasi', 'Pengendapan'],
+        answer: 1,
+        explain: 'Autoredoks (disproporsionasi) terjadi ketika satu unsur yang sama mengalami kenaikan sekaligus penurunan biloks.'
+      },
+      {
+        q: 'Pada reaksi: MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O, hasil reduksinya adalah...',
+        options: ['Fe³⁺', 'MnO₄⁻', 'Mn²⁺', 'H₂O'],
+        answer: 2,
+        explain: 'Mn mengalami penurunan biloks dari +7 (pada MnO₄⁻) menjadi +2 (pada Mn²⁺), sehingga hasil reduksinya adalah Mn²⁺.'
+      }
+    ];
+
+    // ===================== STATE =====================
+    const state = {
+      activeTab: 'konsep',
+      activeConcept: 'oksigen',
+      activeBiloksId: 'kmno4',
+      activeReactionId: 'zn_cu',
+      activeMethod: 'pbo',
+      quizIndex: 0,
+      quizScore: 0,
+      quizSelected: null,
+      quizFinished: false
+    };
+
+    // ===================== RENDER FUNCTIONS =====================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById('tab-' + tabId);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = 'nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition ' +
+          (isActive ? 'bg-white text-indigo-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900');
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = 'nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition ' +
+          (isActive ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-700 hover:bg-slate-50');
+      });
+
+      document.getElementById('mobileNav').classList.add('hidden');
+    }
+
+    function renderConcept() {
+      document.querySelectorAll('.concept-card').forEach(card => {
+        const isSelected = card.dataset.concept === state.activeConcept;
+        card.className = 'concept-card text-left p-5 rounded-2xl border-2 transition shadow-sm bg-white ' +
+          (isSelected ? 'border-indigo-600 ring-2 ring-indigo-100' : 'border-slate-200 hover:border-slate-300');
+      });
+
+      const c = CONCEPTS[state.activeConcept];
+      document.getElementById('conceptDetail').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h4 class="text-lg font-bold text-slate-900">${c.title}</h4>
+          <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-200">${c.badge}</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div class="rounded-xl bg-rose-50/60 border border-rose-200 p-4">
+            <div class="text-xs font-bold text-rose-700 uppercase tracking-wider mb-1">Oksidasi</div>
+            <p class="text-sm text-slate-800 mb-3">${c.oksidasiDesc}</p>
+            <div class="font-mono-chem text-xs bg-white px-3 py-2.5 rounded-lg border border-rose-100 text-slate-800 shadow-xs">${c.oksidasiEx}</div>
+          </div>
+          <div class="rounded-xl bg-emerald-50/60 border border-emerald-200 p-4">
+            <div class="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-1">Reduksi</div>
+            <p class="text-sm text-slate-800 mb-3">${c.reduksiDesc}</p>
+            <div class="font-mono-chem text-xs bg-white px-3 py-2.5 rounded-lg border border-emerald-100 text-slate-800 shadow-xs">${c.reduksiEx}</div>
+          </div>
+        </div>
+        <div class="text-xs sm:text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+          <strong class="text-slate-800">Catatan:</strong> ${c.note}
+        </div>
+      `;
+    }
+
+    function renderBiloks() {
+      const btnContainer = document.getElementById('biloksPresetButtons');
+      btnContainer.innerHTML = BILOKS_PRESETS.map(item => {
+        const active = item.id === state.activeBiloksId;
+        return `<button type="button" data-biloks="${item.id}" class="biloks-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+          active
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }">${item.label}</button>`;
+      }).join('');
+
+      btnContainer.querySelectorAll('.biloks-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.activeBiloksId = b.dataset.biloks;
+          renderBiloks();
+        });
+      });
+
+      const data = BILOKS_PRESETS.find(x => x.id === state.activeBiloksId);
+      const resultEl = document.getElementById('biloksResult');
+      resultEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+          <div>
+            <div class="text-xl font-extrabold text-slate-900 font-mono-chem">${data.label}</div>
+            <div class="text-xs text-slate-600">${data.name}</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-sm">Target: ${data.target}</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          ${data.elements.map(el => `
+            <div class="element-tile rounded-xl border-2 p-3 ${el.color} flex flex-col justify-between shadow-xs">
+              <div class="flex items-center justify-between text-[11px] font-bold opacity-80">
+                <span>No. ${el.num}</span>
+                <span>${el.count} atom</span>
+              </div>
+              <div class="my-1.5 text-center">
+                <div class="text-2xl font-extrabold tracking-tight leading-none">${el.sym}</div>
+                <div class="text-[11px] font-medium opacity-80 mt-0.5">${el.elemName}</div>
+              </div>
+              <div class="text-center mt-1">
+                <span class="inline-block px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${el.badge}">Biloks ${el.biloks}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div>
+          <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Langkah Perhitungan:</div>
+          <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700">
+            ${data.steps.map(s => `<li class="flex items-start gap-2"><span class="text-indigo-600 font-bold">&bull;</span><span>${s}</span></li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderSimulation() {
+      const r = REACTIONS.find(x => x.id === state.activeReactionId);
+      document.getElementById('simEquationBox').innerHTML = `
+        <div class="text-xs uppercase tracking-wider text-cyan-300 font-semibold mb-1">Persamaan Reaksi</div>
+        <div class="text-lg sm:text-2xl font-bold font-mono-chem tracking-tight">${r.equation}</div>
+      `;
+
+      document.getElementById('simReduktorNode').innerHTML = `
+        <div class="flex items-center justify-between text-[10px] font-bold text-rose-500 mb-1">
+          <span>${r.reduktorAtomic}</span>
+          <span>OX</span>
+        </div>
+        <div class="text-[11px] font-bold uppercase text-rose-600 mb-0.5">Reduktor (Oksidasi)</div>
+        <div class="text-xl font-extrabold text-slate-900 font-mono-chem">${r.reduktor}</div>
+        <div class="text-xs text-slate-600 mt-1">${r.reduktorChange}</div>
+      `;
+
+      document.getElementById('simOksidatorNode').innerHTML = `
+        <div class="flex items-center justify-between text-[10px] font-bold text-emerald-500 mb-1">
+          <span>${r.oksidatorAtomic}</span>
+          <span>RED</span>
+        </div>
+        <div class="text-[11px] font-bold uppercase text-emerald-600 mb-0.5">Oksidator (Reduksi)</div>
+        <div class="text-xl font-extrabold text-slate-900 font-mono-chem">${r.oksidator}</div>
+        <div class="text-xs text-slate-600 mt-1">${r.oksidatorChange}</div>
+      `;
+
+      document.getElementById('simElectronLabel').textContent = r.electrons;
+
+      document.getElementById('simRolesGrid').innerHTML = `
+        <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3.5">
+          <div class="text-xs font-semibold text-rose-700">Reduktor</div>
+          <div class="text-sm font-bold text-slate-900 mt-0.5 font-mono-chem">${r.reduktor}</div>
+        </div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5">
+          <div class="text-xs font-semibold text-emerald-700">Oksidator</div>
+          <div class="text-sm font-bold text-slate-900 mt-0.5 font-mono-chem">${r.oksidator}</div>
+        </div>
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3.5">
+          <div class="text-xs font-semibold text-indigo-700">Hasil Oksidasi</div>
+          <div class="text-sm font-bold text-slate-900 mt-0.5 font-mono-chem">${r.hasilOksidasi}</div>
+        </div>
+        <div class="rounded-xl border border-cyan-200 bg-cyan-50/60 p-3.5">
+          <div class="text-xs font-semibold text-cyan-700">Hasil Reduksi</div>
+          <div class="text-sm font-bold text-slate-900 mt-0.5 font-mono-chem">${r.hasilReduksi}</div>
+        </div>
+      `;
+
+      document.getElementById('simHalfReactions').innerHTML = `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div class="text-xs font-bold text-rose-700 uppercase mb-1">Setengah Reaksi Oksidasi</div>
+          <div class="font-mono-chem text-sm font-semibold text-slate-900">${r.halfOx}</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div class="text-xs font-bold text-emerald-700 uppercase mb-1">Setengah Reaksi Reduksi</div>
+          <div class="font-mono-chem text-sm font-semibold text-slate-900">${r.halfRed}</div>
+        </div>
+      `;
+    }
+
+    function renderBalancing() {
+      const btnPBO = document.getElementById('btnMethodPBO');
+      const btnHalf = document.getElementById('btnMethodHalf');
+      btnPBO.className = 'method-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ' +
+        (state.activeMethod === 'pbo' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      btnHalf.className = 'method-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ' +
+        (state.activeMethod === 'half' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+
+      const m = BALANCING_METHODS[state.activeMethod];
+      document.getElementById('balancingContent').innerHTML = `
+        <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4">
+          <div class="text-xs font-bold text-indigo-700 uppercase mb-1">${m.name}</div>
+          <div class="font-mono-chem text-sm sm:text-base font-bold text-indigo-950">Contoh: ${m.example}</div>
+        </div>
+        <div class="space-y-2.5">
+          ${m.steps.map((st, idx) => `
+            <div class="flex gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+              <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <div>
+                <div class="text-sm font-bold text-slate-900">${st.title}</div>
+                <div class="text-xs sm:text-sm text-slate-600 mt-0.5 font-mono-chem">${st.detail}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderQuiz() {
+      const badge = document.getElementById('quizProgressBadge');
+      const container = document.getElementById('quizContainer');
+
+      if (state.quizFinished) {
+        badge.textContent = 'Selesai';
+        const percent = Math.round((state.quizScore / QUIZ_QUESTIONS.length) * 100);
+        container.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto">
+              <i data-lucide="award" class="w-8 h-8"></i>
+            </div>
+            <div>
+              <div class="text-3xl font-extrabold text-slate-900">${state.quizScore} / ${QUIZ_QUESTIONS.length}</div>
+              <div class="text-sm text-slate-600 mt-1">Skor Kamu: <strong>${percent}%</strong></div>
+            </div>
+            <p class="text-sm text-slate-600 max-w-md mx-auto">
+              ${percent >= 80 ? 'Luar biasa! Pemahamanmu tentang konsep redoks dan bilangan oksidasi sudah sangat baik.' : 'Bagus! Coba ulangi bagian Simulasi dan Kalkulator Biloks lalu kerjakan kuis lagi.'}
+            </p>
+            <button type="button" id="restartQuizBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              Ulangi Kuis
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+        document.getElementById('restartQuizBtn').addEventListener('click', () => {
+          state.quizIndex = 0;
+          state.quizScore = 0;
+          state.quizSelected = null;
+          state.quizFinished = false;
+          renderQuiz();
+        });
+        return;
+      }
+
+      const qObj = QUIZ_QUESTIONS[state.quizIndex];
+      badge.textContent = `Soal ${state.quizIndex + 1} / ${QUIZ_QUESTIONS.length}`;
+
+      const answered = state.quizSelected !== null;
+      container.innerHTML = `
+        <div class="space-y-4">
+          <h4 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${qObj.q}</h4>
+          <div class="space-y-2.5" id="quizOptions">
+            ${qObj.options.map((opt, idx) => {
+              let cls = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
+              if (answered) {
+                if (idx === qObj.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                else if (idx === state.quizSelected) cls = 'border-rose-500 bg-rose-50 text-rose-900';
+                else cls = 'border-slate-200 bg-slate-50 text-slate-400';
+              }
+              return `
+                <button type="button" data-idx="${idx}" ${answered ? 'disabled' : ''} class="quiz-opt w-full text-left px-4 py-3 rounded-xl border-2 text-sm transition flex items-center gap-3 ${cls}">
+                  <span class="w-6 h-6 rounded-lg border border-current/25 flex items-center justify-center text-xs font-bold shrink-0">${String.fromCharCode(65 + idx)}</span>
+                  <span>${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${answered ? `
+            <div class="rounded-xl p-4 text-sm ${state.quizSelected === qObj.answer ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-amber-50 border border-amber-200 text-amber-900'}">
+              <div class="font-bold mb-1">${state.quizSelected === qObj.answer ? 'Benar!' : 'Kurang Tepat'}</div>
+              <p class="text-xs sm:text-sm">${qObj.explain}</p>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" id="nextQuizBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+                ${state.quizIndex + 1 < QUIZ_QUESTIONS.length ? 'Soal Berikutnya' : 'Lihat Hasil'}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      container.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.quizSelected !== null) return;
+          const chosen = Number(btn.dataset.idx);
+          state.quizSelected = chosen;
+          if (chosen === qObj.answer) state.quizScore += 1;
+          renderQuiz();
+        });
+      });
+
+      const nextBtn = document.getElementById('nextQuizBtn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          if (state.quizIndex + 1 < QUIZ_QUESTIONS.length) {
+            state.quizIndex += 1;
+            state.quizSelected = null;
+          } else {
+            state.quizFinished = true;
+          }
+          renderQuiz();
+        });
+      }
+    }
+
+    // ===================== INIT =====================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('mobileNav').classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.concept-card').forEach(card => {
+        card.addEventListener('click', () => {
+          state.activeConcept = card.dataset.concept;
+          renderConcept();
+        });
+      });
+
+      const sel = document.getElementById('reactionSelect');
+      sel.innerHTML = REACTIONS.map(r => `<option value="${r.id}">${r.title}</option>`).join('');
+      sel.addEventListener('change', (e) => {
+        state.activeReactionId = e.target.value;
+        renderSimulation();
+      });
+
+      document.getElementById('btnMethodPBO').addEventListener('click', () => {
+        state.activeMethod = 'pbo';
+        renderBalancing();
+      });
+      document.getElementById('btnMethodHalf').addEventListener('click', () => {
+        state.activeMethod = 'half';
+        renderBalancing();
+      });
+
+      switchTab('konsep');
+      renderConcept();
+      renderBiloks();
+      renderSimulation();
+      renderBalancing();
+      renderQuiz();
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+  </html>
